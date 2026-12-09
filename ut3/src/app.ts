@@ -6,6 +6,7 @@
 import express from 'express';
 import type { Application } from 'express';
 
+import { isDebug } from './config/env.js'; // APARTADO 3: interruptor de depuración
 import { errorHandler } from './middlewares/errorHandler.js';
 import { logger } from './middlewares/logger.js';
 import { notFound } from './middlewares/notFound.js';
@@ -21,8 +22,11 @@ export function createApp(): Application {
   app.use(express.json());
 
   app.use((req, _res, next) => {
-    console.log('[3] JSON procesado', req.requestId, req.body);
-    next();
+    // APARTADO 3: este log solo aparece con DEPURACION=1.
+    if (isDebug) {
+      console.log('[3] JSON procesado', req.requestId, req.body);
+    }
+    next(); // siempre hay que llamar a next(), haya log o no
   });
 
   app.use('/health', healthRouter);
