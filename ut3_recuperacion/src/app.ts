@@ -11,6 +11,7 @@ import { errorHandler } from './middlewares/errorHandler.js';
 import { logger } from './middlewares/logger.js';
 import { notFound } from './middlewares/notFound.js';
 import { requestId } from './middlewares/requestId.js';
+import { maintenance } from './middlewares/maintenance.js';
 import { articlesRouter } from './routes/articles.js';
 import { healthRouter } from './routes/health.js';
 
@@ -19,6 +20,11 @@ export function createApp(): Application {
 
   app.use(requestId); // first: everything after it can read req.requestId
   app.use(logger);
+  app.use('/health', healthRouter);
+
+  // Comprobamos el mantenimiento justo después de logger y requesId
+  app.use(maintenance);
+
   app.use(express.json());
 
   app.use((req, _res, next) => {
@@ -28,7 +34,6 @@ export function createApp(): Application {
     next();
   });
 
-  app.use('/health', healthRouter);
   app.use('/api/v1/articles', articlesRouter);
 
   app.use(notFound); // only reached when no router answered

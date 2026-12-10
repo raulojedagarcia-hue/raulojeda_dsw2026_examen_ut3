@@ -18,20 +18,19 @@ export interface ArticleChanges {
 // The in-memory array now lives here, not in the routes.
 const articles: Article[] = [];
 
-export function list(page: number, limit: number, sinDescripcion: boolean = false) {
-  // Sin filtro, conservamos el listado habitual de todos los artículos.
-  let filteredArticles = articles;
+export function list(page: number, limit: number, sinDescripcion = false) {
+  const source = sinDescripcion
+    ? articles.filter((article) => article.description === 'Sin descripción')
+    : articles;
 
-  if (sinDescripcion) {
-    filteredArticles = articles.filter(
-      (article) => article.description === 'Sin descripción',
-    );
-  }
-
+  // PAGINAR sobre el array ya filtrado.
   const start = (page - 1) * limit;
+
   return {
-    data: filteredArticles.slice(start, start + limit),
-    pagination: { page, limit, total: filteredArticles.length },
+    // slice(inicio, fin) corta el array sin modificarlo (fin no incluido).
+    data: source.slice(start, start + limit),
+    // total = cuántos hay DESPUÉS de filtrar (no del array original).
+    pagination: { page, limit, total: source.length },
   };
 }
 

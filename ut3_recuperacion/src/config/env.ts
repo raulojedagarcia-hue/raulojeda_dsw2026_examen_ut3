@@ -11,4 +11,5 @@ export const env = {
   NODE_ENV: process.env.NODE_ENV ?? 'development',
   // Sin configuración explícita, los mensajes de depuración están desactivados.
   DEPURACION: Number(process.env.DEPURACION ?? 0),
+  MANTENIMIENTO: Number(process.env.MANTENIMIENTO ?? 0),
 };

@@ -9,18 +9,28 @@ import { AppError } from '../errors/AppError.js';
 import { AppErrorDescription } from '../errors/AppErrorDescription.js';
 import * as articlesService from '../services/articlesService.js';
 
+// GET /api/v1/articles?page=1&limit=20&sinDescripcion=1
 export function list(req: Request, res: Response, next: NextFunction): void {
   try {
-    // req.query always arrives as text: the controller converts it.
+    // req.query SIEMPRE llega como texto: por eso convertimos con Number().
+    // Si no se envían, usamos page=1 y limit=20 por defecto.
     const page = Number(req.query.page ?? 1);
     const limit = Number(req.query.limit ?? 20);
-    // Los parámetros de consulta llegan como texto: solo '1' activa el filtro.
+
+    // Parámetro sinDescripcion.
     const sinDescripcion = req.query.sinDescripcion === '1';
+
+    if (page && limit <= 0) {
+      throw new AppError(400, `Page and limit must be positive integers`, 'NOT_FOUND');
+    }
+
+    // El filtrado y la paginación se hacen en el service (lógica de datos).
     res.json(articlesService.list(page, limit, sinDescripcion));
   } catch (err) {
     next(err);
   }
 }
+
 
 export function getById(req: Request, res: Response, next: NextFunction): void {
   try {
